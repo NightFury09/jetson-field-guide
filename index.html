@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetson Field Guide</title>
+<meta name="claude:search" content="An interactive NVIDIA Jetson field guide for sales and field application engineers, with a training view and a customer-facing sales mode. It covers the module portfolio, dev kits, a live edge-versus-cloud simulation, use-case recommendations, a side-by-side spec comparison, videos, escalation triggers and FAQs. Sales mode has a presentable showcase, a needs finder and an opportunity capture sheet that exports a formatted PDF. It reads like a product datasheet with real hardware photography.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field engineer's datasheet, confident and exact, no marketing fluff.
+   IDEA: an NVIDIA-style product brief: hardware photography on graphite, spec tables on white paper.
+   PICTURE: real modules and kits; a live edge-vs-cloud inspection line; an exploded Thor dev kit.
+   COLOUR and TYPE: graphite #15171a, paper white, NVIDIA green #76b900 as the one accent. Saira Semi Condensed titles, IBM Plex Sans text, Plex Mono for figures.
+   LAYOUT: sticky bar with two modes (Training, Sales); full-bleed bands alternating graphite and paper. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#121416,#e9ecef);--mute:light-dark(#5a626b,#9aa3ad);--line:light-dark(#dfe3e7,#2a2f35);--soft:light-dark(#f3f5f6,#181b1f);--card:light-dark(#ffffff,#16191d);--gr:#15171a;--gr2:#1e2125;--gi:#e9ecef;--gm:#9aa3ad;--acc:#76b900;--acc-ink:light-dark(#4a7a00,#8fd11a);--warn:#e0a100;--bad:#d9412b;--d:'Saira Semi Condensed',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--d);font-weight:600;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.005em}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:22px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.dark{background:var(--gr);color:var(--gi)}.dark .lede,.dark .mute{color:var(--gm)}
+.lede{color:var(--mute);max-width:68ch;margin:12px 0 0;font-size:17px}.mute{color:var(--mute)}
+.num{font-family:var(--m);font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+img{display:block;max-width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-padding-top:120px}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:none}
+.logo{height:26px;width:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}:root[data-theme=dark] .logo{filter:invert(1)}
+.brand{font-family:var(--d);font-size:20px;font-weight:600;white-space:nowrap}
+.brand span{color:var(--mute);font-weight:500}
+.mode{margin-left:auto;display:flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.mode a{display:block;padding:9px 18px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap}
+.mode a[aria-current=page]{background:var(--gr);color:#fff}
+.mode a[aria-current=page]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.sub{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);border-top:1px solid var(--line);scrollbar-width:none}
+.sub a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500;border-bottom:2px solid transparent}
+.sub a:hover{color:var(--ink);border-color:var(--acc)}
+@media(max-width:600px){.brand span{display:none}.brand{font-size:17px}}@media(max-width:440px){.brand{display:none}}@media(max-width:600px){.mode a{padding:8px 12px;font-size:14px}}
+@media(min-width:900px){.sub{position:static}}
+</style>
+<header class="bar">
+  <div class="in">
+    <img class="logo" src="img/rptech-dark.png" alt="RP Tech">
+    <div class="brand">Jetson Field Guide <span>· RP Tech India</span></div>
+    <nav class="mode" aria-label="Mode"><a href="#training" id="m-train">Training</a><a href="#sales" id="m-sales">Sales mode</a></nav>
+  </div>
+  <nav class="sub" id="subnav" aria-label="Sections">
+    <a href="#t-edge">Why edge</a><a href="#t-family">Portfolio</a><a href="#t-anatomy">Three parts</a><a href="#t-kits">Dev kits</a><a href="#t-uses">Use cases</a><a href="#t-compare">Compare</a><a href="#t-videos">Videos</a><a href="#t-fae">Loop in an FAE</a><a href="#t-faq">FAQ</a>
+  </nav>
+</header>
+
+<main id="training">
+
+<style>
+.hero{position:relative;background:#000;color:#fff;overflow:hidden}
+.hero img{width:100%;height:clamp(260px,46vw,560px);object-fit:cover;object-position:center 40%;opacity:.92}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(20px,4vw,48px) max(5vw,16px);background:linear-gradient(transparent,rgba(0,0,0,.88) 45%)}
+.hero h1{font-size:clamp(34px,5.4vw,64px);max-width:16ch}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:20px}
+.kpis div{border-left:2px solid var(--acc);padding-left:12px}
+.kpis b{display:block;font-family:var(--m);font-weight:500;font-size:clamp(18px,2.2vw,26px)}
+.kpis span{font-size:14px;color:#b8c0c8}
+@media(max-width:600px){.hero .cap{position:static;background:#000}.hero img{height:220px}}
+</style>
+<section class="hero">
+  <img src="img/family.webp" alt="Jetson AGX Orin developer kit, Orin Nano developer kit and a row of Jetson Orin modules">
+  <div class="cap in">
+    <h1>Nine modules, one conversation: find the Jetson that fits.</h1>
+    <div class="kpis">
+      <div><b>7 – 130 W</b><span>configurable power, module by module</span></div>
+      <div><b>34 TOPS → 2,070 TFLOPS</b><span>Orin Nano 4GB to Jetson T5000 (FP4)</span></div>
+      <div><b>JetPack 7.2</b><span>one software release for Orin and Thor</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sim-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:26px 0 14px}
+.ctrls label{font-size:14px;color:var(--gm);display:flex;align-items:center;gap:10px}
+.ctrls output{font-family:var(--m);color:#fff;min-width:5ch}
+input[type=range]{accent-color:var(--acc);width:150px;height:28px}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;border:1px solid #3a4047;background:var(--gr2);color:#fff;font-weight:600;font-size:14px;min-height:44px}
+.tog[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.fig{position:relative;min-height:440px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.lanecard{background:var(--gr2);border-radius:10px;padding:16px 18px;border-top:3px solid #4b525a}
+.lanecard.edge{border-top-color:var(--acc)}
+.lanecard h3{font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats b{display:block;font-family:var(--m);font-weight:500;font-size:22px;color:#fff;white-space:nowrap}
+.stats span{font-size:13px;color:var(--gm)}
+.note{font-size:13px;color:var(--gm);margin-top:14px}
+@media(max-width:800px){.sim-head,.lanes{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:400px}}
+</style>
+<section class="band dark" id="t-edge">
+  <div class="in">
+    <div class="sim-head">
+      <div><h2>Edge AI decides on the spot. The cloud decides too late.</h2></div>
+      <p class="lede">A parcel line with one camera and a reject gate 0.6 m downstream. Both lanes see the same parcels. The top lane sends every frame to a cloud model; the bottom lane runs the model on a Jetson next to the camera. A defect is only caught if the decision arrives before the parcel reaches the gate.</p>
+    </div>
+    <div class="ctrls">
+      <label>Line speed <input type="range" id="s-speed" min="0.5" max="3" step="0.25" value="2"><output id="o-speed"></output></label>
+      <label>Cameras on site <input type="range" id="s-cams" min="1" max="48" step="1" value="12"><output id="o-cams"></output></label>
+      <button class="tog" id="s-cut" aria-pressed="false">Cut the internet</button>
+      <span class="mute num" id="o-budget"></span>
+    </div>
+    <div class="fig"><canvas id="sim" aria-label="Animated comparison of cloud and edge inspection lanes"></canvas></div>
+    <div class="lanes">
+      <div class="lanecard"><h3>Cloud inference <span class="num mute" id="c-lat"></span></h3><div class="stats" id="c-stats"></div></div>
+      <div class="lanecard edge"><h3>Jetson at the edge <span class="num mute" id="e-lat"></span></h3><div class="stats" id="e-stats"></div></div>
+    </div>
+    <p class="note">Illustrative model, shown at one-sixth speed. Damaged parcels have a torn corner. Assumes a 100 Mbit/s site uplink, 4 Mbit/s per camera stream, about 90 ms round trip to the cloud region, and 15–30 ms on-device inference. Real numbers vary; the shape of the result does not.</p>
+  </div>
+</section>
+
+<style>
+.fam-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.mod{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.mod .ph{background:#0b0c0d;aspect-ratio:16/10;display:grid;place-items:center;position:relative}
+.mod .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mod .ph .tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:4px}
+.mod .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mod h3{font-size:21px}
+.mod .big{font-family:var(--m);font-size:24px;font-weight:500}
+.mod .big small{font-size:13px;color:var(--mute);font-family:'IBM Plex Sans',sans-serif;margin-left:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-family:var(--m);font-size:13.5px}
+.soon{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.soon div{border:1px dashed var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
+.soon b{font-family:var(--d);font-size:19px;font-weight:600;display:block}
+</style>
+<section class="band" id="t-family">
+  <div class="in">
+    <h2>The portfolio: Orin for proven vision AI, Thor for physical and generative AI.</h2>
+    <p class="lede">Every module is a complete computer. Pick by the workload, not the headline number: cameras and models set the compute, generative AI sets the memory, the enclosure sets the power.</p>
+    <div class="fam-tabs" id="famtabs"></div>
+    <div class="mods" id="mods"></div>
+    <h3 style="margin-top:40px">Announced, not yet shipping</h3>
+    <div class="soon" id="soon"></div>
+  </div>
+</section>
+
+<style>
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.xp{position:relative;border-radius:12px;overflow:hidden;background:#0a0b0c}
+.xp img{width:100%;height:auto}
+.xp .dim{position:absolute;inset:0;pointer-events:none;transition:background .5s}
+.hot{position:absolute;padding:0;cursor:pointer;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--acc);background:rgba(118,185,0,.18);color:#fff;font:600 15px var(--d);display:grid;place-items:center}
+.hot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--acc);opacity:0;animation:ping 2s infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.xp figcaption{position:absolute;bottom:8px;right:12px;font-size:12px;color:#8a929b}
+.parts{display:flex;flex-direction:column;gap:10px}
+.part{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;text-align:left;border:1px solid #2d3238;background:var(--gr2);border-radius:10px;padding:12px;color:var(--gi);transition:border-color .2s,opacity .2s}
+.part[aria-pressed=false]{opacity:.62}
+.part[aria-pressed=true]{border-color:var(--acc);opacity:1}
+.part.extra{grid-template-columns:96px minmax(0,1fr);border-style:dashed}
+.hot[aria-pressed=true]{background:var(--acc);color:#0b1500}
+.part .th{width:96px;height:72px;border-radius:6px;background:#000;overflow:hidden}
+.part .th img,.part .th svg{width:100%;height:100%;object-fit:cover}
+.part b{font-family:var(--d);font-size:20px;font-weight:600;display:block}
+.part span{font-size:14px;color:var(--gm)}
+.jp{margin-top:6px;background:#0d0f11;border-radius:12px;padding:12px}
+.jp svg{width:100%;height:auto;display:block}
+.jp .ly{transition:opacity .4s}
+@media(max-width:800px){.anat{grid-template-columns:1fr}}
+</style>
+<section class="band dark" id="t-anatomy">
+  <div class="in">
+    <h2>Every Jetson product is three things.</h2>
+    <p class="lede">The module is the computer. The carrier board gives it connectors and power. JetPack is the software that makes the two useful on day one. On a dev kit, an enclosure and heatsink wrap around all of it. Select a part, or a marker on the photo, to see where it sits in the AGX Thor Developer Kit.</p>
+    <div class="anat">
+      <figure class="xp" style="margin:0">
+        <img src="img/thor-exploded.webp" alt="Exploded view of the Jetson AGX Thor Developer Kit: heatsink and fan on top, T5000 module in the middle, carrier board at the bottom">
+        <div class="dim" id="dim"></div>
+        <button class="hot" data-k="mod" style="left:52%;top:52%" aria-label="Module">1</button>
+        <button class="hot" data-k="car" style="left:64%;top:71%" aria-label="Carrier board">2</button>
+        <button class="hot" data-k="enc" style="left:46%;top:23%" aria-label="Enclosure and heatsink">+</button>
+        <figcaption>AGX Thor Developer Kit, exploded. Image: NVIDIA</figcaption>
+      </figure>
+      <div>
+        <div class="parts" id="parts"></div>
+        <div class="jp" id="jp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.kit{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.kit img{aspect-ratio:16/9;width:100%;object-fit:cover;background:#000}
+.kit .bd{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.kit h3{font-size:23px}
+.kit .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.kit ul{margin:0;padding-left:18px;font-size:15px}
+.kit .best{margin-top:auto;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:900px){.kits{grid-template-columns:1fr}}
+</style>
+<section class="band" id="t-kits">
+  <div class="in">
+    <h2>Start every project on a developer kit.</h2>
+    <p class="lede">Dev kits are for building and proving the idea. Production uses a production module on a partner carrier or the customer's own board.</p>
+    <div class="kits" id="kits"></div>
+  </div>
+</section>
+
+<style>
+.uc{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;margin-top:28px}
+.ucl{display:flex;flex-direction:column;gap:6px}
+.ucl button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-weight:500;min-height:48px}
+.ucl button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.ucl button[aria-pressed=true]{background:var(--gr);color:#fff;border-color:var(--gr)}
+.ucl button[aria-pressed=true] svg{stroke:var(--acc)}
+.flow{position:relative;border-left:2px solid var(--line);padding-left:28px;display:flex;flex-direction:column;gap:22px}
+.st{position:relative}
+.st::before{content:"";position:absolute;left:-36px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.st.key::before{background:var(--acc);border-color:var(--acc)}
+.st h4{margin:0 0 6px;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--mute)}
+.say{font-family:var(--d);font-size:clamp(21px,2.4vw,27px);line-height:1.2;font-weight:500;margin:0}
+.ucimg{border-radius:10px;width:100%;max-height:220px;object-fit:cover;margin-top:12px}
+.pick{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;border:2px solid var(--acc);border-radius:12px;padding:14px;background:var(--card)}
+.pick img{width:180px;height:120px;object-fit:cover;border-radius:8px;background:#000}
+.pick b{font-family:var(--d);font-size:26px;font-weight:600}
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;background:var(--card)}
+.alt b{display:block;font-weight:600}
+.alt small{color:var(--mute);font-size:13px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw span{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:3px 9px;font-size:14px}
+.ask{margin:0;padding-left:20px}
+.matrix{margin-top:48px}
+.mx{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+.mx th{font-weight:600;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.mx th:first-child,.mx td:first-child{text-align:left;padding-left:0;white-space:nowrap;font-size:14px}
+.mx td{padding:3px}
+.mx td button{width:100%;min-height:36px;border-radius:5px;border:1px solid transparent;font-size:12.5px;font-weight:500}
+.r-best{background:var(--acc);color:#0b1500}
+.r-good{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.r-entry{background:var(--soft);color:var(--mute)}
+.r-over{background:transparent;border-color:var(--warn)!important;color:var(--mute)}
+.r-no{background:transparent;color:var(--mute);opacity:.55}
+.mxwhy{min-height:48px;margin-top:10px;font-size:15px;border-left:3px solid var(--acc);padding:6px 12px;background:var(--soft)}
+@media(max-width:800px){.uc{grid-template-columns:1fr}.ucl{flex-direction:row;overflow-x:auto}.ucl button{flex:none}.pick{grid-template-columns:1fr}.pick img{width:100%;height:160px}.alts{grid-template-columns:1fr}}
+</style>
+<section class="band" id="t-uses" style="background:var(--soft)">
+  <div class="in">
+    <h2>From what the customer says to the module you recommend.</h2>
+    <p class="lede">Pick the use case you hear. Follow the conversation from their words, through the setup, to a best fit, the step down and step up, the software and the kit to start with.</p>
+    <div class="uc">
+      <div class="ucl" id="ucl" role="group" aria-label="Use cases"></div>
+      <div class="flow" id="flow" aria-live="polite"></div>
+    </div>
+    <div class="matrix">
+      <h3>Fit at a glance: every use case against every module</h3>
+      <p class="mute" style="margin:6px 0 14px;font-size:15px">Select a cell to see why.</p>
+      <div class="scroll"><table class="mx" id="mx"></table></div>
+      <div class="mxwhy" id="mxwhy">Best fit is solid green, good fit is light green, entry is grey, overkill is outlined.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cmp-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 10px}
+.cmp-ctl .chip{font-size:13px}
+.heads{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:12px;align-items:stretch;margin-top:16px}
+.hc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.hc img{width:100%;aspect-ratio:16/8;object-fit:cover;background:#000}
+.hc .bd{padding:12px 14px}
+.hc select{width:100%;font-family:var(--d);font-size:21px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);min-height:44px}
+.hc .p{font-family:var(--m);font-size:15px;margin-top:6px;color:var(--mute)}
+.swap{align-self:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.ct{width:100%;border-collapse:collapse;margin-top:18px}
+.ct th[colspan]{text-align:left;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--mute);padding:18px 0 6px;border-bottom:1px solid var(--ink)}
+.ct td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.ct td.l{width:22%;color:var(--mute);padding-left:0}
+.ct td.v{width:39%}
+.ct td.v .t{font-family:var(--m);font-size:14.5px}.ct td.v .t.s{font-family:inherit;font-size:15px}
+.ct td.win .t{font-weight:600;color:var(--acc-ink)}
+.bar2{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:#8b949e;border-radius:3px}
+.win .bar2 i{background:var(--acc)}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.when div{background:var(--soft);border-radius:10px;padding:14px 16px;font-size:15px}
+.when b{display:block;font-family:var(--d);font-size:18px;font-weight:600;margin-bottom:4px}
+@media(max-width:640px){.hc select{font-size:16px;padding:8px 6px}.hc .p{font-size:13px}.heads{grid-template-columns:1fr 1fr}.swap{grid-column:1/-1;justify-self:center;order:3}.ct td.l{width:28%}.ct td{font-size:14px;padding:8px 4px}.when{grid-template-columns:1fr}}
+</style>
+<section class="band" id="t-compare">
+  <div class="in">
+    <h2>Compare any two modules, row by row.</h2>
+    <p class="lede">Start from one of the comparisons customers ask about most, or choose any two. The stronger value on each measurable row is highlighted.</p>
+    <div class="cmp-ctl" id="pairs"></div>
+    <div class="heads" id="heads"></div>
+    <table class="ct" id="ct"></table>
+    <div class="when" id="when"></div>
+  </div>
+</section>
+
+<style>
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:28px}
+.vid{text-decoration:none;color:inherit;display:block}
+.vid .th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.vid .th img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.vid:hover .th img{transform:scale(1.04)}
+.vid .pl{position:absolute;left:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.72);display:grid;place-items:center;border:2px solid var(--acc)}
+.vid .pl::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.vid b{display:block;font-family:var(--d);font-size:19px;font-weight:600;margin-top:10px;line-height:1.15}
+.vid span{font-size:14px;color:var(--gm)}
+</style>
+<section class="band dark" id="t-videos">
+  <div class="in">
+    <h2>Videos to send before the meeting.</h2>
+    <p class="lede">Official NVIDIA films. Each opens on YouTube.</p>
+    <div class="vids" id="vids"></div>
+  </div>
+</section>
+
+<style>
+.esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:28px}
+.ec{border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;grid-template-rows:auto auto 1fr auto}
+.ec .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 0;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--mute)}
+.ec .hd svg{width:20px;height:20px;stroke:var(--warn);fill:none;stroke-width:2}
+.ec .q{padding:8px 16px 0;font-family:var(--d);font-size:22px;font-weight:500;line-height:1.2}
+.ec .w{padding:10px 16px 14px;font-size:15px;color:var(--mute)}
+.ec .do{border-top:1px solid var(--line);padding:12px 16px;font-size:15px;display:flex;gap:10px;background:var(--soft);border-radius:0 0 12px 12px}
+.ec .do b{color:var(--acc-ink);flex:none}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.how div{padding:16px 18px;border-right:1px solid var(--line);font-size:15px}
+.how div:last-child{border-right:0}
+.how b{font-family:var(--d);font-size:19px;font-weight:600;display:block}
+@media(max-width:700px){.esc{grid-template-columns:1fr}.how{grid-template-columns:1fr}.how div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section class="band" id="t-fae">
+  <div class="in">
+    <h2>Loop in an FAE when you hear any of these.</h2>
+    <p class="lede">Sales can carry most Jetson conversations. These six signals change the module, the price or the risk, so bring applications engineering in before you quote.</p>
+    <div class="esc" id="esc"></div>
+    <div class="how">
+      <div><b>Capture it</b>Fill the capture sheet in Sales mode while the customer is with you.</div>
+      <div><b>Flag it</b>Tick the signals you heard; the PDF lists them for the FAE.</div>
+      <div><b>Send it</b>Share the PDF with your RP Tech FAE and agree the next step with the customer.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faqbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 18px}
+.faqbar input{flex:1 1 260px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:16px;background:var(--card);min-height:44px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:17px;display:flex;gap:14px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font-family:var(--m);color:var(--mute);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq summary small{flex:none;width:76px;font-weight:500;font-size:13px;color:var(--mute);padding-top:3px}
+.faq p{margin:0 0 18px 90px;max-width:70ch;color:var(--mute)}
+@media(max-width:600px){.faq summary small{display:none}.faq p{margin-left:0}}
+</style>
+<section class="band" id="t-faq" style="background:var(--soft)">
+  <div class="in">
+    <h2>Questions you will be asked in your first month.</h2>
+    <div class="faqbar"><div id="faqcats" style="display:flex;gap:8px;flex-wrap:wrap"></div><input id="faqq" type="search" placeholder="Search questions and answers" aria-label="Search FAQ"></div>
+    <div class="faq" id="faq"></div>
+    <p class="mute" style="font-size:13px;margin-top:24px">Specifications from NVIDIA product pages and JetPack 7.2 release notes. Confirm with the latest NVIDIA datasheet before quoting.</p>
+  </div>
+</section>
+</main>
+
+<main id="sales" hidden>
+<style>
+.show{background:#000;color:#fff;position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;min-height:clamp(380px,58vw,640px);display:grid}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.slide .tx{position:relative;align-self:end;padding:clamp(20px,4vw,48px) max(5vw,16px);background:linear-gradient(transparent,rgba(0,0,0,.9) 40%)}
+.slide h2{font-size:clamp(30px,4.6vw,56px);max-width:20ch}
+.slide p{max-width:60ch;color:#c8cfd6;font-size:clamp(16px,1.5vw,19px);margin:12px 0 0}
+.slide .pf{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.slide .pf b{font-family:var(--m);font-weight:500;font-size:20px;display:block}
+.slide .pf span{font-size:13px;color:#9aa3ad}
+.snav{position:absolute;right:max(5vw,16px);top:18px;display:flex;gap:8px;align-items:center}
+.snav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);color:#fff;font-size:18px}
+.snav span{font-family:var(--m);font-size:14px;color:#c8cfd6;margin-right:6px}
+@media(max-width:600px){.slide{min-height:0;display:block}.slide img{position:static;height:240px}.slide .tx{background:#000}}
+</style>
+<section class="show" id="s-show" aria-label="Showcase">
+  <div class="slides" id="slides" tabindex="0"></div>
+  <div class="snav"><span id="sidx"></span><button id="sprev" aria-label="Previous slide">‹</button><button id="snext" aria-label="Next slide">›</button></div>
+</section>
+
+<style>
+.finder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:26px;align-items:start}
+.q{display:grid;gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.fld select,.fld input,.fld textarea{font-weight:400;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);min-height:44px;width:100%}
+.fld textarea{min-height:84px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;font-size:14px;font-weight:500;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--gr);color:#fff;border-color:var(--gr)}
+.rec{position:sticky;top:130px;border-radius:14px;background:var(--gr);color:var(--gi);overflow:hidden}
+.rec img{width:100%;aspect-ratio:16/8;object-fit:cover;background:#000}
+.rec .bd{padding:18px 20px 20px}
+.rec .nm{font-family:var(--d);font-size:34px;font-weight:600;line-height:1.05;color:#fff}
+.rec .pf{font-family:var(--m);color:var(--acc);margin:4px 0 10px}
+.rec ul{margin:8px 0 0;padding-left:18px;font-size:15px;color:#c8cfd6}
+.rec .flags{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.rec .flags span{font-size:13px;border:1px solid var(--warn);color:#ffd36a;border-radius:4px;padding:3px 8px}
+.rec .alt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rec .alt2 div{background:var(--gr2);border-radius:8px;padding:10px;font-size:13px;color:var(--gm)}
+.rec .alt2 b{display:block;color:#fff;font-size:15px}
+.btn{border:0;border-radius:8px;padding:12px 18px;font-weight:600;min-height:44px;background:var(--acc);color:#0b1500}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+@media(max-width:860px){.finder{grid-template-columns:1fr}.rec{position:static}}
+</style>
+<section class="band" id="s-find">
+  <div class="in">
+    <h2>Find the fit, with the customer in the room.</h2>
+    <p class="lede">Answer six questions together. The recommendation updates as you go and flows into the capture sheet below.</p>
+    <div class="finder">
+      <div class="q" id="fq"></div>
+      <aside class="rec" id="rec" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.capf{display:grid;gap:22px;margin-top:26px}
+.cs{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px 20px}
+.cs legend{font-family:var(--d);font-size:21px;font-weight:600;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid .w2{grid-column:span 2}.grid .w3{grid-column:1/-1}
+.ck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ck label{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:44px}
+.ck input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--line)}
+.acts .st2{font-size:14px;color:var(--mute);margin-left:auto}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg div{background:var(--card);border-radius:12px;padding:22px;max-width:420px}
+.dlg p{margin:0 0 16px}
+@media(max-width:760px){.acts{position:static}.acts .btn{padding:10px 14px}.grid{grid-template-columns:1fr}.grid .w2{grid-column:auto}.ck{grid-template-columns:1fr}}
+</style>
+<section class="band" id="s-cap" style="background:var(--soft)">
+  <div class="in">
+    <h2>Opportunity capture sheet</h2>
+    <p class="lede">Everything an FAE needs to size the project. Saved in this browser as you type; export a formatted PDF to send on.</p>
+    <form class="capf" id="capf" autocomplete="off"></form>
+    <div class="acts">
+      <button class="btn" id="pdf" type="button">Export PDF</button>
+      <button class="btn ghost" id="userec" type="button">Use the recommendation</button>
+      <button class="btn ghost" id="clear" type="button">New sheet</button>
+      <span class="st2" id="capst"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
